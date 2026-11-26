@@ -18,10 +18,10 @@ Työ on tehty tietojenkäsittelytieteen projektikurssille (5 op).
 
 Projekti on kehitysvaiheessa. Valmiina ovat käyttäjänhallinta
 (rekisteröityminen, kirjautuminen, roolit ja tilin poisto) sekä
-pörssisähkön hintojen haku ja hintasivu sekä laitteiden tallennus.
+pörssisähkön hintojen haku ja hintasivu, laitteiden tallennus sekä
+halvimman käyttöajan laskenta.
 
-Vielä puuttuvat halvimman käyttöajan laskenta ja ylläpitäjän
-käyttäjälista. Toteutusjärjestys on kuvattu tiedostossa
+Vielä puuttuu ylläpitäjän käyttäjälista. Toteutusjärjestys on kuvattu tiedostossa
 [docs/suunnitelma.md](docs/suunnitelma.md).
 
 ## Teknologiat
@@ -293,6 +293,57 @@ täyttää uudelleen.
 
 Laitteen poisto kysyy vahvistuksen. Vahvistus on kevyempi kuin tilin
 poistossa, koska laitteen voi lisätä uudelleen.
+
+## Halvimman käyttöajan laskenta
+
+Tämä on sovelluksen ydin ja syy, jonka takia se on olemassa. Kun tiedetään
+laitteen teho, käyttökerran kesto ja tulevien tuntien hinnat, etsitään se
+yhtäjaksoinen ajankohta, jolloin käyttö on halvinta.
+
+Koontinäkymä `/dashboard` näyttää jokaiselle laitteelle käynnistysajan,
+käyttökerran hinnan ja säästön siihen verrattuna, että laite
+käynnistettäisiin heti.
+
+### Miten laskenta toimii
+
+Jokaista mahdollista aloitushetkeä kokeillaan vuorotellen, ja kullekin
+lasketaan koko käyttökerran hinta. Halvin voittaa. Hintaa ei lasketa
+keskiarvona vaan jakso kerrallaan:
+
+```
+hinta = summa kaikista jaksoista (teho × jakson osuus tunnista × jakson hinta)
+```
+
+Viimeisestä jaksosta otetaan mukaan vain tarvittava osa. Esimerkiksi
+1,5 tunnin pesu käyttää ensimmäisen tunnin kokonaan ja toisesta puolet.
+Näin laskenta toimii samalla tavalla sekä tunnin että 15 minuutin
+hintadatalle: jakson pituutta ei oleteta missään vakioksi.
+
+Käynnistysajaksi ehdotetaan aina **hintajakson alkua** (vartin tai tunnin
+tarkkuus). Tämä on tietoinen yksinkertaistus. Perustelu: hinta ei muutu
+jakson sisällä, ja "käynnistä klo 02.00" on käyttäjälle ymmärrettävämpi
+ohje kuin "käynnistä klo 02.07".
+
+### Huomioidut reunatapaukset
+
+| Tilanne | Miten se käsitellään |
+|---|---|
+| Hintadata loppuu kesken käyttökerran | Ajankohtaa ei ehdoteta – loppuosan hintaa ei tiedetä, eikä arvausta saa näyttää hintana |
+| Yksikään käyttökerta ei mahdu jäljellä olevaan aikaan | Kerrotaan käyttäjälle, että hintatiedot eivät riitä |
+| Hintadatassa on aukko | Käyttöä ei suunnitella aukon yli, koska välin hintaa ei tiedetä |
+| Hinta on negatiivinen | Käsitellään oikeana arvona: silloin käyttökerta voi maksaa alle nollan |
+| Halvin aika on jo mennyt | Menneitä ajankohtia ei ehdoteta |
+| Hintojen haku epäonnistuu | Laitteet näkyvät, mutta laskennan tilalla on virheilmoitus |
+
+Laskenta on kokonaan puhtaita funktioita tiedostossa
+[src/lib/optimointi.ts](src/lib/optimointi.ts): ne eivät hae mitään
+verkosta eivätkä lue kelloa itse, vaan nykyhetki annetaan niille
+parametrina. Siksi ne voidaan testata täsmälleen ja toistettavasti, ja
+niille on 12 yksikkötestiä.
+
+Laskennan tulos tarkistettiin lisäksi oikealla hintadatalla vertaamalla
+sitä erikseen kirjoitettuun, täysin riippumattomaan toteutukseen. Molemmat
+antoivat saman käynnistysajan ja saman hinnan sentin tarkkuudella.
 
 ## Tietokanta
 
