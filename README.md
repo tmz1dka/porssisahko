@@ -16,14 +16,17 @@ Työ on tehty tietojenkäsittelytieteen projektikurssille (5 op).
 
 ## Tila
 
-Projekti on kehitysvaiheessa. Valmiina ovat käyttäjänhallinta
-(rekisteröityminen, kirjautuminen, roolit ja tilin poisto) sekä
-pörssisähkön hintojen haku ja hintasivu, laitteiden tallennus, halvimman
-käyttöajan laskenta sekä ylläpitäjän käyttäjälista.
+Projekti on valmis. Valmiina ovat käyttäjänhallinta (rekisteröityminen,
+kirjautuminen, roolit ja tilin poisto), pörssisähkön hintojen haku ja
+hintasivu, laitteiden tallennus, halvimman käyttöajan laskenta sekä
+ylläpitäjän käyttäjälista.
 
-Jäljellä on enää loppuraportti.
-Toteutusjärjestys on kuvattu tiedostossa
-[docs/suunnitelma.md](docs/suunnitelma.md).
+Dokumentit:
+
+- [docs/suunnitelma.md](docs/suunnitelma.md) – suunnitteludokumentti: mitä
+  rakennetaan ja miksi
+- [docs/loppuraportti.md](docs/loppuraportti.md) – loppuraportti: tekninen ja
+  toiminnallinen kuvaus, testaus ja jatkokehitys
 
 ## Teknologiat
 
@@ -92,6 +95,7 @@ src/
               sellaiselta sivulta, jolle käyttäjällä ei ole oikeutta.
 docs/
   suunnitelma.md   Suunnitteludokumentti: mitä rakennetaan ja miksi.
+  loppuraportti.md Loppuraportti: tekninen ja toiminnallinen kuvaus.
 ```
 
 ## Käyttäjänhallinta
