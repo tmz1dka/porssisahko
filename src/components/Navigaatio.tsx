@@ -47,7 +47,12 @@ export async function Navigaatio() {
                 tilaa. Linkkiä voisi myös kutsua vahingossa esimerkiksi
                 selaimen esilataus, lomaketta ei. */}
             <form action={kirjauduUlos} className="ml-auto flex items-center gap-3">
-              <span className="text-sm opacity-70">{istunto?.user.email}</span>
+              {/* Sähköposti piilotetaan kapealla näytöllä: se on pitkä ja
+                  veisi tilan linkeiltä, jotka ovat tärkeämpiä. Oman
+                  tunnuksen näkee asetussivulta. */}
+              <span className="hidden text-sm opacity-70 sm:inline">
+                {istunto?.user.email}
+              </span>
               <button type="submit" className="text-sm underline">
                 Kirjaudu ulos
               </button>
