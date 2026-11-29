@@ -3,7 +3,8 @@
 
 import { AuthError } from "next-auth";
 import { signIn, signOut } from "@/lib/auth";
-import { turvallinenPaluuosoite } from "@/lib/kayttooikeudet";
+import { haeRooliSahkopostilla } from "@/lib/kayttajat";
+import { kirjautumisenJalkeinenOsoite } from "@/lib/kayttooikeudet";
 import { kentanVirheet, kirjautumisSkeema } from "@/lib/validointi";
 
 export type KirjautumisTila = {
@@ -27,11 +28,18 @@ export async function kirjaudu(
     return { virheet: kentanVirheet(tulos.error), email: syote.email };
   }
 
+  // Rooli haetaan, jotta kohdesivu voidaan valita heti oikein. Haku tehdään
+  // samalla tavalla myös tuntemattomalle sähköpostille, joten vastauksesta ei
+  // voi päätellä, onko tunnus olemassa.
+  const rooli = await haeRooliSahkopostilla(tulos.data.email);
+
   // Lomakkeen piilokentän arvoon ei luoteta sellaisenaan: se tarkistetaan
   // tässä uudelleen, jottei kirjautumista voi käyttää ohjaamaan käyttäjää
-  // toiselle sivustolle.
-  const paluuosoite =
-    turvallinenPaluuosoite(String(lomake.get("seuraava") ?? "")) ?? "/dashboard";
+  // toiselle sivustolle tai sivulle, jolle hänellä ei ole oikeutta.
+  const paluuosoite = kirjautumisenJalkeinenOsoite(
+    String(lomake.get("seuraava") ?? ""),
+    rooli,
+  );
 
   try {
     await signIn("credentials", {
