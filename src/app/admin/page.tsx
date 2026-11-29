@@ -27,8 +27,10 @@ export default async function YllapitoPage() {
 
       <p className="mt-2 text-sm opacity-80">
         Olet kirjautunut osoitteella {istunto.user.email}. Sovelluksessa on{" "}
-        {kayttajat.length} {kayttajat.length === 1 ? "käyttäjä" : "käyttäjää"},
-        joista {yllapitajia === 1 ? "yksi on ylläpitäjä" : `${yllapitajia} on ylläpitäjiä`}.
+        {kayttajat.length} {kayttajat.length === 1 ? "käyttäjä" : "käyttäjää"}.{" "}
+        {/* Määrät kahtena lauseena: yhteen lauseeseen taivutettuna
+            "1 käyttäjä, joista yksi on ylläpitäjä" olisi väärää suomea. */}
+        Ylläpitäjiä on {yllapitajia}.
       </p>
 
       <p className="mt-4 rounded-md border border-gray-300 p-3 text-sm dark:border-gray-700">
