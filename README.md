@@ -21,7 +21,7 @@ Projekti on kehitysvaiheessa. Valmiina ovat käyttäjänhallinta
 pörssisähkön hintojen haku ja hintasivu, laitteiden tallennus, halvimman
 käyttöajan laskenta sekä ylläpitäjän käyttäjälista.
 
-Jäljellä on viimeistely (mobiilinäkymä, virhesivut) ja loppuraportti.
+Jäljellä on enää loppuraportti.
 Toteutusjärjestys on kuvattu tiedostossa
 [docs/suunnitelma.md](docs/suunnitelma.md).
 
@@ -167,6 +167,12 @@ Kaksi tietoisesti tehtyä ratkaisua lisää:
   Osoite kulkee parametrissa, joten hyväksytään vain oman sivuston sisäinen
   polku. Muuten osoitteeseen voisi liittää ulkopuolisen sivuston ja
   kirjautunut käyttäjä ohjautuisi sinne.
+- **Paluuosoite tarkistetaan myös roolia vasten.** Jos kirjautumaton avaa
+  `/admin` ja kirjautuu tavallisella tunnuksella, häntä ei edes yritetä
+  viedä ylläpitosivulle, vaan suoraan koontinäkymään. Muuten selain tekisi
+  kaksi peräkkäistä ohjausta ja osoiterivillä voisi hetken lukea `/admin`,
+  vaikka näytöllä on jo koontinäkymä. Pääsyä tämä ei muuta: reittisuojaus
+  estäisi sen joka tapauksessa.
 
 ### Tilin poisto
 
@@ -373,6 +379,25 @@ testattiin muuttamalla piilokentän arvo selaimessa ylläpitäjän omaksi
 tunnisteeksi – palvelin esti poiston.
 
 Poisto kysyy lisäksi selaimessa vahvistuksen, koska sitä ei voi peruuttaa.
+
+## Virhesivut
+
+Sovelluksessa on kaksi omaa virhesivua, molemmat suomeksi. Ilman niitä
+Next.js näyttäisi oman englanninkielisen oletussivunsa.
+
+| Sivu | Milloin näkyy | Mitä siinä on |
+|---|---|---|
+| [src/app/not-found.tsx](src/app/not-found.tsx) | Osoitetta ei ole (virhekoodi 404) | Selitys ja linkit etusivulle ja hintasivulle |
+| [src/app/error.tsx](src/app/error.tsx) | Sivun piirtäminen epäonnistuu (virhekoodi 500) | "Yritä uudelleen" -painike, linkki etusivulle ja virheen tunniste |
+
+Virhesivu **ei näytä virheen tekstiä** käyttäjälle. Teksti voi paljastaa
+sovelluksen sisäisiä yksityiskohtia eikä auta käyttäjää mitenkään. Sen
+sijaan näytetään virheen tunniste, jolla sama virhe löytyy palvelimen
+lokista, ja koko virhe kirjataan lokiin.
+
+Virhesivu testattiin lisäämällä väliaikainen sivu, joka kaatuu tahallaan.
+Sivu näytti suomenkielisen virheilmoituksen ja palvelin vastasi koodilla
+500. Väliaikaista sivua ei jätetty koodiin.
 
 ## Tietokanta
 
