@@ -1,8 +1,9 @@
-// Ylläpitosivu (/admin). Vain ADMIN-roolilla. Tässä vaiheessa sivu todistaa,
-// että roolin tarkistus toimii. Käyttäjälista ja käyttäjän poisto tulevat
-// vaiheessa 10.
+// Ylläpitosivu (/admin). Vain ADMIN-roolilla. Näyttää kaikki käyttäjät ja
+// antaa poistaa käyttäjän.
 import type { Metadata } from "next";
 import { vaadiAdmin } from "@/lib/istunto";
+import { haeKayttajat, laskeYllapitajat } from "@/lib/kayttajat";
+import { KayttajaLista } from "./KayttajaLista";
 
 export const metadata: Metadata = {
   title: "Ylläpito – Pörssisähköoptimoija",
@@ -13,16 +14,30 @@ export default async function YllapitoPage() {
   // Siksi tarkistus tehdään tässä, ei pelkästään reittisuojauksessa.
   const istunto = await vaadiAdmin();
 
+  // Molemmat haut ovat toisistaan riippumattomia, joten ne tehdään
+  // rinnakkain eikä peräkkäin.
+  const [kayttajat, yllapitajia] = await Promise.all([
+    haeKayttajat(),
+    laskeYllapitajat(),
+  ]);
+
   return (
-    <main className="mx-auto max-w-4xl px-4 py-12">
+    <main className="mx-auto max-w-3xl px-4 py-12">
       <h1 className="text-2xl font-bold">Ylläpito</h1>
+
       <p className="mt-2 text-sm opacity-80">
-        Olet kirjautunut osoitteella {istunto.user.email} ja roolisi on{" "}
-        {istunto.user.role}.
+        Olet kirjautunut osoitteella {istunto.user.email}. Sovelluksessa on{" "}
+        {kayttajat.length} {kayttajat.length === 1 ? "käyttäjä" : "käyttäjää"},
+        joista {yllapitajia} {yllapitajia === 1 ? "on" : "ovat"} ylläpitäjiä.
       </p>
-      <p className="mt-6 rounded-md border border-gray-300 p-4 text-sm dark:border-gray-700">
-        Käyttäjälista ja käyttäjän poisto tulevat myöhemmässä vaiheessa.
+
+      <p className="mt-4 rounded-md border border-gray-300 p-3 text-sm dark:border-gray-700">
+        Käyttäjän poisto poistaa samalla hänen laitteensa, eikä sitä voi
+        peruuttaa. Omaa tunnusta ei voi poistaa tältä sivulta, eikä viimeistä
+        ylläpitäjää voi poistaa lainkaan.
       </p>
+
+      <KayttajaLista kayttajat={kayttajat} omaId={istunto.user.id} />
     </main>
   );
 }
