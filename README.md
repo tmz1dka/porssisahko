@@ -18,10 +18,11 @@ Työ on tehty tietojenkäsittelytieteen projektikurssille (5 op).
 
 Projekti on kehitysvaiheessa. Valmiina ovat käyttäjänhallinta
 (rekisteröityminen, kirjautuminen, roolit ja tilin poisto) sekä
-pörssisähkön hintojen haku ja hintasivu, laitteiden tallennus sekä
-halvimman käyttöajan laskenta.
+pörssisähkön hintojen haku ja hintasivu, laitteiden tallennus, halvimman
+käyttöajan laskenta sekä ylläpitäjän käyttäjälista.
 
-Vielä puuttuu ylläpitäjän käyttäjälista. Toteutusjärjestys on kuvattu tiedostossa
+Jäljellä on viimeistely (mobiilinäkymä, virhesivut) ja loppuraportti.
+Toteutusjärjestys on kuvattu tiedostossa
 [docs/suunnitelma.md](docs/suunnitelma.md).
 
 ## Teknologiat
@@ -344,6 +345,34 @@ niille on 12 yksikkötestiä.
 Laskennan tulos tarkistettiin lisäksi oikealla hintadatalla vertaamalla
 sitä erikseen kirjoitettuun, täysin riippumattomaan toteutukseen. Molemmat
 antoivat saman käynnistysajan ja saman hinnan sentin tarkkuudella.
+
+## Ylläpito
+
+Sivu `/admin` on tarkoitettu vain `ADMIN`-roolille. Se näyttää kaikki
+käyttäjät – sähköpostin, roolin, laitteiden määrän ja liittymispäivän – ja
+ylläpitäjä voi poistaa käyttäjän.
+
+Käyttäjän poisto poistaa samalla hänen laitteensa. Tämä tapahtuu tietokannan
+omalla säännöllä (`onDelete: Cascade`), ei sovelluksen koodissa, joten
+laitteita ei voi jäädä roikkumaan ilman omistajaa silloinkaan, jos poisto
+tehtäisiin jostain muualta.
+
+Poistossa on kaksi kieltoa, ja molemmille on yksikkötestit tiedostossa
+[src/lib/kayttooikeudet.test.ts](src/lib/kayttooikeudet.test.ts):
+
+| Kielto | Miksi |
+|---|---|
+| Omaa tunnusta ei voi poistaa tältä sivulta | Yksi vahinkoklikkaus listassa ei saa poistaa ylläpitäjän omaa tunnusta. Oman tilin voi poistaa asetussivulla, jossa poisto vahvistetaan salasanalla. |
+| Viimeistä ylläpitäjää ei voi poistaa | Muuten sovellukseen ei jäisi ketään, joka voi hallita käyttäjiä, eikä tilannetta saisi korjattua sovelluksen kautta lainkaan. |
+
+Säännöt ovat puhtaita funktioita tiedostossa
+[src/lib/kayttooikeudet.ts](src/lib/kayttooikeudet.ts), ja ne tarkistetaan
+**palvelimella** poiston yhteydessä. Lomakkeen piilokenttään ei luoteta:
+palvelin hakee poistettavan käyttäjän tietokannasta ja päättää itse. Tämä
+testattiin muuttamalla piilokentän arvo selaimessa ylläpitäjän omaksi
+tunnisteeksi – palvelin esti poiston.
+
+Poisto kysyy lisäksi selaimessa vahvistuksen, koska sitä ei voi peruuttaa.
 
 ## Tietokanta
 

@@ -97,3 +97,42 @@ export function voikoPoistaaOmanTilin(
 
   return yllapitajienMaara > 1;
 }
+
+// Ylläpitäjän tekemän käyttäjän poiston tulos. Kielto kertoo myös syyn,
+// jotta käyttöliittymä voi näyttää ymmärrettävän perustelun eikä pelkkää
+// "ei onnistunut" -ilmoitusta.
+export type Poistopaatos =
+  | { sallittu: true }
+  | { sallittu: false; syy: "oma-tili" | "viimeinen-yllapitaja" };
+
+/**
+ * Kertoo, saako ylläpitäjä poistaa annetun käyttäjän ylläpitosivulta.
+ *
+ * Kaksi kieltoa:
+ *
+ * 1. Omaa tiliä ei poisteta tältä sivulta. Poisto on mahdollinen
+ *    asetussivulla, jossa kysytään salasana. Ilman tätä yksi vahinkoklikkaus
+ *    käyttäjälistassa voisi poistaa ylläpitäjän oman tunnuksen.
+ * 2. Viimeistä ylläpitäjää ei voi poistaa. Muuten sovellukseen ei jäisi
+ *    ketään, joka voi hallita käyttäjiä, eikä tilannetta saisi korjattua
+ *    sovelluksen kautta lainkaan.
+ *
+ * Tavallisen käyttäjän poistoa ei rajoiteta: hänen poistaminen ei voi viedä
+ * sovellukselta hallintaoikeutta.
+ */
+export function voikoPoistaaKayttajan(valinnat: {
+  poistajanId: string;
+  kohteenId: string;
+  kohteenRooli: Rooli;
+  yllapitajienMaara: number;
+}): Poistopaatos {
+  if (valinnat.poistajanId === valinnat.kohteenId) {
+    return { sallittu: false, syy: "oma-tili" };
+  }
+
+  if (valinnat.kohteenRooli === "ADMIN" && valinnat.yllapitajienMaara <= 1) {
+    return { sallittu: false, syy: "viimeinen-yllapitaja" };
+  }
+
+  return { sallittu: true };
+}

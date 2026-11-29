@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import {
   tarkistaPaasy,
+  voikoPoistaaKayttajan,
   voikoPoistaaOmanTilin,
   turvallinenPaluuosoite,
   vaatiiAdminin,
@@ -105,5 +106,70 @@ describe("voikoPoistaaOmanTilin", () => {
 
   it("antaa ylläpitäjän poistaa tilinsä, kun ylläpitäjiä on useampi", () => {
     expect(voikoPoistaaOmanTilin("ADMIN", 2)).toBe(true);
+  });
+});
+
+describe("voikoPoistaaKayttajan", () => {
+  // Oletusarvot, joista jokainen testi muuttaa vain tutkittavan asian.
+  const perus = {
+    poistajanId: "admin-1",
+    kohteenId: "kayttaja-2",
+    kohteenRooli: "USER" as const,
+    yllapitajienMaara: 1,
+  };
+
+  it("sallii tavallisen käyttäjän poiston", () => {
+    expect(voikoPoistaaKayttajan(perus)).toEqual({ sallittu: true });
+  });
+
+  it("estää oman tilin poiston ylläpitosivulta", () => {
+    expect(
+      voikoPoistaaKayttajan({ ...perus, kohteenId: "admin-1" }),
+    ).toEqual({ sallittu: false, syy: "oma-tili" });
+  });
+
+  it("estää oman tilin poiston myös silloin, kun ylläpitäjiä on useampi", () => {
+    // Tämä kielto ei johdu ylläpitäjien määrästä vaan siitä, että oma tili
+    // poistetaan asetussivulla salasanaa vasten.
+    expect(
+      voikoPoistaaKayttajan({
+        ...perus,
+        kohteenId: "admin-1",
+        kohteenRooli: "ADMIN",
+        yllapitajienMaara: 3,
+      }),
+    ).toEqual({ sallittu: false, syy: "oma-tili" });
+  });
+
+  it("estää viimeisen ylläpitäjän poiston", () => {
+    expect(
+      voikoPoistaaKayttajan({
+        ...perus,
+        kohteenRooli: "ADMIN",
+        yllapitajienMaara: 1,
+      }),
+    ).toEqual({ sallittu: false, syy: "viimeinen-yllapitaja" });
+  });
+
+  it("sallii toisen ylläpitäjän poiston, kun ylläpitäjiä on useampi", () => {
+    expect(
+      voikoPoistaaKayttajan({
+        ...perus,
+        kohteenRooli: "ADMIN",
+        yllapitajienMaara: 2,
+      }),
+    ).toEqual({ sallittu: true });
+  });
+
+  it("ei päästä läpi, jos ylläpitäjien määrä on jostain syystä nolla", () => {
+    // Tämän ei pitäisi olla mahdollista, mutta sääntö on silti kirjoitettu
+    // niin, ettei virheellinen luku avaa poistoa.
+    expect(
+      voikoPoistaaKayttajan({
+        ...perus,
+        kohteenRooli: "ADMIN",
+        yllapitajienMaara: 0,
+      }),
+    ).toEqual({ sallittu: false, syy: "viimeinen-yllapitaja" });
   });
 });
