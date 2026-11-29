@@ -77,3 +77,21 @@ export async function poistaKayttaja(id: string): Promise<boolean> {
 
   return tulos.count > 0;
 }
+
+/**
+ * Hakee käyttäjän roolin sähköpostilla, tai null jos tunnusta ei ole.
+ *
+ * Käytetään kirjautumisessa sen päättämiseen, mille sivulle käyttäjä
+ * viedään. Tämä ei ole pääsyn tarkistus: pääsyn ratkaisee reittisuojaus ja
+ * sivun oma tarkistus.
+ */
+export async function haeRooliSahkopostilla(
+  email: string,
+): Promise<Rooli | null> {
+  const kayttaja = await prisma.user.findUnique({
+    where: { email: email.toLowerCase().trim() },
+    select: { role: true },
+  });
+
+  return kayttaja?.role ?? null;
+}

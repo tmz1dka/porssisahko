@@ -2,6 +2,7 @@
 // jos sääntö menee väärin, väärä käyttäjä pääsee väärälle sivulle.
 import { describe, expect, it } from "vitest";
 import {
+  kirjautumisenJalkeinenOsoite,
   tarkistaPaasy,
   voikoPoistaaKayttajan,
   voikoPoistaaOmanTilin,
@@ -171,5 +172,36 @@ describe("voikoPoistaaKayttajan", () => {
         yllapitajienMaara: 0,
       }),
     ).toEqual({ sallittu: false, syy: "viimeinen-yllapitaja" });
+  });
+});
+
+describe("kirjautumisenJalkeinenOsoite", () => {
+  it("vie pyydetylle sivulle, kun rooli riittää", () => {
+    expect(kirjautumisenJalkeinenOsoite("/devices", "USER")).toBe("/devices");
+    expect(kirjautumisenJalkeinenOsoite("/admin", "ADMIN")).toBe("/admin");
+  });
+
+  it("vie koontinäkymään, jos pyydetty sivu vaatii ylläpitäjän", () => {
+    // Ilman tätä selain tekisi kaksi ohjausta peräkkäin ja osoiterivillä
+    // voisi hetken lukea "/admin".
+    expect(kirjautumisenJalkeinenOsoite("/admin", "USER")).toBe("/dashboard");
+  });
+
+  it("vie koontinäkymään, kun osoitetta ei annettu", () => {
+    expect(kirjautumisenJalkeinenOsoite(null, "USER")).toBe("/dashboard");
+    expect(kirjautumisenJalkeinenOsoite("", "USER")).toBe("/dashboard");
+  });
+
+  it("hylkää ulkopuolisen osoitteen", () => {
+    expect(kirjautumisenJalkeinenOsoite("https://paha.example", "USER")).toBe(
+      "/dashboard",
+    );
+    expect(kirjautumisenJalkeinenOsoite("//paha.example", "USER")).toBe(
+      "/dashboard",
+    );
+  });
+
+  it("vie koontinäkymään, kun roolia ei tiedetä", () => {
+    expect(kirjautumisenJalkeinenOsoite("/admin", null)).toBe("/dashboard");
   });
 });

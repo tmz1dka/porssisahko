@@ -136,3 +136,32 @@ export function voikoPoistaaKayttajan(valinnat: {
 
   return { sallittu: true };
 }
+
+/**
+ * Päättää, mille sivulle käyttäjä viedään kirjautumisen jälkeen.
+ *
+ * Kirjautumissivulle voi tulla osoitteesta, jolle käyttäjällä ei ole
+ * oikeutta: esimerkiksi kirjautumaton avaa "/admin", jolloin hänet
+ * ohjataan kirjautumaan ja alkuperäinen osoite kulkee mukana. Jos hän
+ * kirjautuu tavallisella tunnuksella, häntä ei pidä yrittää viedä
+ * ylläpitosivulle lainkaan: muuten selain tekee kaksi peräkkäistä
+ * ohjausta, ja osoiterivillä voi hetken lukea "/admin", vaikka näytöllä on
+ * jo koontinäkymä. Sekava tilanne käyttäjälle.
+ *
+ * Kohde valitaan siis heti oikein. Tämä ei korvaa reittisuojausta, joka
+ * estää pääsyn joka tapauksessa.
+ */
+export function kirjautumisenJalkeinenOsoite(
+  pyydetty: string | null | undefined,
+  rooli: Rooli | null,
+): string {
+  const turvallinen = turvallinenPaluuosoite(pyydetty);
+
+  // Tuntematon rooli tarkoittaa, ettei käyttäjää löytynyt. Kirjautuminen
+  // epäonnistuu joka tapauksessa, joten kohteella ei ole väliä.
+  if (!turvallinen || rooli === null) {
+    return "/dashboard";
+  }
+
+  return tarkistaPaasy(turvallinen, rooli).sallittu ? turvallinen : "/dashboard";
+}
